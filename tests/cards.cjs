@@ -22,3 +22,17 @@ test("pairing uses available bottles and prioritizes peak",()=>{
  assert.equal(result[0].w.name,"B")
  assert.equal(ctx.pairing(wines,"sushi").length,0)
 })
+test("English is the fallback, Portuguese follows the Home Assistant language",()=>{
+ const d={racks:[],wines:{a:{type:"red"}},bottles:[{wine:"a",maturity:"peak",status:"active"}]}
+ for(const [language,type,phase,slot] of [["en","Red","At peak","Slot"],["pt-BR","Tinto","No auge","Posição"],["fr","Red","At peak","Slot"]]){
+  ctx.setLanguage({language})
+  const [b]=ctx.adapt(d,{},false)
+  assert.equal(b.type,type)
+  assert.equal(b.phase,phase)
+  assert.ok(ctx.renderWood({type:"grid",rows:1,cols:1},[],()=>"gray").includes(slot+" 1"))
+ }
+})
+test("English and Portuguese meal searches match the same bottle",()=>{
+ const w={status:"active",name:"A",profile:{foodPairings:["grilled beef"]}}
+ for(const meal of ["grilled beef","picanha na brasa"])assert.equal(ctx.pairing([w],meal)[0].w,w)
+})

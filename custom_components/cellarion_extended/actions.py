@@ -11,12 +11,12 @@ def register(hass):
     async def authorize(call):
         user = await hass.auth.async_get_user(call.context.user_id) if call.context.user_id else None
         if not user or not user.is_admin:
-            raise HomeAssistantError("Cadastro restrito a administradores.")
+            raise HomeAssistantError(translation_domain=DOMAIN, translation_key="admin")
         d = call.data
         entries = [e for e in hass.config_entries.async_entries(DOMAIN)
                    if e.data["cellar"] == d["cellar"] and e.state.value == "loaded"]
         if len(entries) != 1:
-            raise HomeAssistantError("Confira a adega configurada no Extended.")
+            raise HomeAssistantError(translation_domain=DOMAIN, translation_key="cellar")
         return entries[0].data
 
     async def place(call):
@@ -32,7 +32,7 @@ def register(hass):
                 racks = (await response.json())["racks"]
             target = next((r for r in racks if (r.get("_id") or r.get("id")) == rid), None)
             if not target or pos in (target.get("disabledPositions") or []):
-                raise HomeAssistantError("Rack ou posição indisponível.")
+                raise HomeAssistantError(translation_domain=DOMAIN, translation_key="slot")
             source = d.get("source_rack")
             found = False
             for r in racks:
@@ -41,21 +41,21 @@ def register(hass):
                         if r is target and slot["position"] == pos:
                             return {"placed":True}
                         if not source or (r.get("_id") or r.get("id")) != source or slot["position"] != d.get("source_position"):
-                            raise HomeAssistantError("A garrafa já está em outra posição.")
+                            raise HomeAssistantError(translation_domain=DOMAIN, translation_key="already")
                         found = True
                     if r is target and slot["position"] == pos and slot.get("bottle"):
-                        raise HomeAssistantError("Vaga ocupada. Escolha outra.")
+                        raise HomeAssistantError(translation_domain=DOMAIN, translation_key="occupied")
             if source and not found:
-                raise HomeAssistantError("Origem alterada. Atualize o inventário.")
+                raise HomeAssistantError(translation_domain=DOMAIN, translation_key="source")
             async with session.put(f"https://cellarion.app/api/racks/{rid}/slots/{pos}",
                                    json={"bottleId":bid,"expectOccupant":None}, **opts) as result:
                 if result.status == 200:
                     return {"placed":True}
                 if result.status == 409:
-                    raise HomeAssistantError("A vaga mudou. Atualize o rack.")
-                raise HomeAssistantError(f"Posicionamento recusado (HTTP {result.status}).")
+                    raise HomeAssistantError(translation_domain=DOMAIN, translation_key="changed")
+                raise HomeAssistantError(translation_domain=DOMAIN, translation_key="refused", translation_placeholders={"status":str(result.status)})
         except (ClientError, TimeoutError, ValueError, KeyError, TypeError, AttributeError) as exc:
-            raise HomeAssistantError("Confira a posição no Cellarion.") from exc
+            raise HomeAssistantError(translation_domain=DOMAIN, translation_key="check") from exc
 
     async def add(call):
         auth = await authorize(call)
@@ -65,11 +65,11 @@ def register(hass):
             body["wineDefinition"] = d["wine_id"]
         else:
             if not all(d.get(k, "").strip() for k in ("name","producer","country","type")):
-                raise HomeAssistantError("Preencha os dados do vinho.")
+                raise HomeAssistantError(translation_domain=DOMAIN, translation_key="wine")
             body["newWine"] = {k:d[k].strip() for k in ("name","producer","country","type","region") if d.get(k)}
         if "price" in d:
             if not math.isfinite(d["price"]) or "currency" not in d:
-                raise HomeAssistantError("Confira preço e moeda.")
+                raise HomeAssistantError(translation_domain=DOMAIN, translation_key="price")
             body.update(price=d["price"], currency=d["currency"])
         headers = {"Authorization": "Bearer " + auth["token"],
                    "Idempotency-Key": d.get("request_id", str(uuid4()))}
@@ -79,9 +79,9 @@ def register(hass):
                 allow_redirects=False, timeout=30
             ) as res:
                 if res.status not in (200,201):
-                    reason = {403:"Confira o escopo write e a permissão na adega.",
-                              401:"Confira o token.",429:"Limite atingido."}.get(res.status,"Confira os dados e o inventário.")
-                    raise HomeAssistantError(f"HTTP {res.status}. {reason}")
+                    reason = {403:"scope",
+                              401:"token",429:"limit"}.get(res.status,"details")
+                    raise HomeAssistantError(translation_domain=DOMAIN, translation_key=reason, translation_placeholders={"status":str(res.status)})
                 data = await res.json()
                 if res.status == 201 and data.get("bottle"):
                     bottle = data["bottle"]
@@ -92,7 +92,7 @@ def register(hass):
                         for c in data["candidates"]]}
         except (TimeoutError, ClientError, ValueError, KeyError, AttributeError, TypeError):
             pass
-        raise HomeAssistantError("Resultado incerto. Confira o inventário antes de repetir.")
+        raise HomeAssistantError(translation_domain=DOMAIN, translation_key="uncertain")
 
     oid = vol.All(str, vol.Match(r"^[a-f0-9]{24}$"))
     schema = vol.Schema({

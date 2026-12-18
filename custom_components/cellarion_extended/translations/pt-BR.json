@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Cellarion Extended",
-        "description": "Informe o ID da adega e o token pessoal do cellarion.app. Use read para consulta e write para cadastro e movimentação.",
+        "description": "Informe o ID da adega e o token pessoal do cellarion.app. Use read para consulta e write para cadastro e movimentaÃ§Ã£o.",
         "data": {
           "cellar": "ID da adega",
           "token": "Token da API"
@@ -11,50 +11,50 @@
       }
     },
     "error": {
-      "cannot_connect": "Falha de comunicação com o Cellarion.",
-      "invalid_auth": "Confira o ID da adega, o token e as permissões."
+      "cannot_connect": "Falha de comunicaÃ§Ã£o com o Cellarion.",
+      "invalid_auth": "Confira o ID da adega, o token e as permissÃµes."
     },
     "abort": {
-      "already_configured": "Adega já configurada."
+      "already_configured": "Adega jÃ¡ configurada."
     }
   },
   "services": {
     "add_bottle": {
       "name": "Cadastrar garrafa",
-      "description": "Cadastre 750 ml pelo ID do vinho ou pelos dados do novo rótulo.",
+      "description": "Cadastre 750 ml pelo ID do vinho ou pelos dados do novo rÃ³tulo.",
       "fields": {
         "cellar": {
-          "name": "Cellar"
+          "name": "ID da adega"
         },
         "vintage": {
-          "name": "Vintage"
+          "name": "Safra"
         },
         "wine_id": {
-          "name": "Wine id"
+          "name": "ID do vinho"
         },
         "name": {
-          "name": "Name"
+          "name": "Nome do vinho"
         },
         "producer": {
-          "name": "Producer"
+          "name": "Produtor"
         },
         "country": {
-          "name": "Country"
+          "name": "País"
         },
         "region": {
-          "name": "Region"
+          "name": "Região"
         },
         "type": {
-          "name": "Type"
+          "name": "Tipo de vinho"
         },
         "price": {
-          "name": "Price"
+          "name": "Preço"
         },
         "currency": {
-          "name": "Currency"
+          "name": "Moeda"
         },
         "request_id": {
-          "name": "Request id"
+          "name": "ID da solicitação"
         }
       }
     },
@@ -63,24 +63,74 @@
       "description": "Posicione a garrafa em uma vaga livre.",
       "fields": {
         "cellar": {
-          "name": "Cellar"
+          "name": "ID da adega"
         },
         "bottle": {
-          "name": "Bottle"
+          "name": "ID da garrafa"
         },
         "rack": {
-          "name": "Rack"
+          "name": "ID do rack"
         },
         "position": {
-          "name": "Position"
+          "name": "Posição"
         },
         "source_rack": {
-          "name": "Source rack"
+          "name": "ID do rack de origem"
         },
         "source_position": {
-          "name": "Source position"
+          "name": "Posição de origem"
         }
       }
+    }
+  },
+  "exceptions": {
+    "admin": {
+      "message": "Cadastro restrito a administradores."
+    },
+    "cellar": {
+      "message": "Confira a adega configurada no Extended."
+    },
+    "slot": {
+      "message": "Rack ou posição indisponível."
+    },
+    "already": {
+      "message": "A garrafa já está em outra posição."
+    },
+    "occupied": {
+      "message": "Vaga ocupada. Escolha outra."
+    },
+    "source": {
+      "message": "Origem alterada. Atualize o inventário."
+    },
+    "changed": {
+      "message": "A vaga mudou. Atualize o rack."
+    },
+    "refused": {
+      "message": "Posicionamento recusado (HTTP {status})."
+    },
+    "check": {
+      "message": "Confira a posição no Cellarion."
+    },
+    "wine": {
+      "message": "Preencha os dados do vinho."
+    },
+    "price": {
+      "message": "Confira preço e moeda."
+    },
+    "scope": {
+      "message": "HTTP {status}. Confira o escopo write e a permissão na adega."
+    },
+    "token": {
+      "message": "HTTP {status}. Confira o token."
+    },
+    "limit": {
+      "message": "HTTP {status}. Limite atingido."
+    },
+    "details": {
+      "message": "HTTP {status}. Confira os dados e o inventário."
+    },
+    "uncertain": {
+      "message": "Resultado incerto. Confira o inventário antes de repetir."
     }
   }
 }

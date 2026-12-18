@@ -1,11 +1,12 @@
 # Changelog
 
-## 0.7.0 — candidata à publicação
+## 0.7.0 — Release candidate
 
-- Integração, recursos Lovelace e OCR reunidos em uma pasta instalável.
-- Novo recurso JavaScript em /cellarion_extended/cellarion.js?v=0.7.0. Substitua a referência antiga.
-- Ícone, traduções de configuração, descrição de ações e validações automáticas.
+- Bundle the integration, Lovelace cards and local OCR assets in a single installation.
+- Add English and Brazilian Portuguese interfaces, configuration translations, action descriptions and a rack icon.
+- Add automated HACS, Hassfest and offline checks.
+- **Upgrade:** replace the old dashboard resource with `/cellarion_extended/cellarion.js?v=0.7.0`.
 
 ## 0.6.0
 
-- Harmonização, detalhes, consumo, movimentação, maturidade e leitura local de rótulos.
+- Add food pairing, bottle details, consumption, rack moves, maturity colors and local label recognition.

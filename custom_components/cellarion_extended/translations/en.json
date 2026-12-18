@@ -24,16 +24,16 @@
       "description": "Add a 750 ml bottle using a wine ID or a new wine description.",
       "fields": {
         "cellar": {
-          "name": "Cellar"
+          "name": "Cellar ID"
         },
         "vintage": {
           "name": "Vintage"
         },
         "wine_id": {
-          "name": "Wine id"
+          "name": "Wine ID"
         },
         "name": {
-          "name": "Name"
+          "name": "Wine name"
         },
         "producer": {
           "name": "Producer"
@@ -45,7 +45,7 @@
           "name": "Region"
         },
         "type": {
-          "name": "Type"
+          "name": "Wine type"
         },
         "price": {
           "name": "Price"
@@ -54,7 +54,7 @@
           "name": "Currency"
         },
         "request_id": {
-          "name": "Request id"
+          "name": "Request ID"
         }
       }
     },
@@ -63,24 +63,74 @@
       "description": "Place a bottle in an empty slot.",
       "fields": {
         "cellar": {
-          "name": "Cellar"
+          "name": "Cellar ID"
         },
         "bottle": {
-          "name": "Bottle"
+          "name": "Bottle ID"
         },
         "rack": {
-          "name": "Rack"
+          "name": "Rack ID"
         },
         "position": {
-          "name": "Position"
+          "name": "Slot"
         },
         "source_rack": {
-          "name": "Source rack"
+          "name": "Source rack ID"
         },
         "source_position": {
-          "name": "Source position"
+          "name": "Source slot"
         }
       }
+    }
+  },
+  "exceptions": {
+    "admin": {
+      "message": "Only administrators can perform this action."
+    },
+    "cellar": {
+      "message": "Check the cellar configured in Cellarion Extended."
+    },
+    "slot": {
+      "message": "Rack or slot unavailable."
+    },
+    "already": {
+      "message": "This bottle is already in another slot."
+    },
+    "occupied": {
+      "message": "Slot occupied. Choose a different slot."
+    },
+    "source": {
+      "message": "The source has changed. Refresh the inventory."
+    },
+    "changed": {
+      "message": "The slot has changed. Refresh the rack."
+    },
+    "refused": {
+      "message": "Placement refused (HTTP {status})."
+    },
+    "check": {
+      "message": "Check the slot in Cellarion."
+    },
+    "wine": {
+      "message": "Enter the wine details."
+    },
+    "price": {
+      "message": "Check the price and currency."
+    },
+    "scope": {
+      "message": "HTTP {status}. Check the write scope and your cellar permissions."
+    },
+    "token": {
+      "message": "HTTP {status}. Check the token."
+    },
+    "limit": {
+      "message": "HTTP {status}. Rate limit reached."
+    },
+    "details": {
+      "message": "HTTP {status}. Check the details and inventory."
+    },
+    "uncertain": {
+      "message": "Result uncertain. Check inventory before retrying."
     }
   }
 }
