@@ -1,0 +1,86 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Cellarion Extended",
+        "description": "Informe o ID da adega e o token pessoal do cellarion.app. Use read para consulta e write para cadastro e movimentação.",
+        "data": {
+          "cellar": "ID da adega",
+          "token": "Token da API"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Falha de comunicação com o Cellarion.",
+      "invalid_auth": "Confira o ID da adega, o token e as permissões."
+    },
+    "abort": {
+      "already_configured": "Adega já configurada."
+    }
+  },
+  "services": {
+    "add_bottle": {
+      "name": "Cadastrar garrafa",
+      "description": "Cadastre 750 ml pelo ID do vinho ou pelos dados do novo rótulo.",
+      "fields": {
+        "cellar": {
+          "name": "Cellar"
+        },
+        "vintage": {
+          "name": "Vintage"
+        },
+        "wine_id": {
+          "name": "Wine id"
+        },
+        "name": {
+          "name": "Name"
+        },
+        "producer": {
+          "name": "Producer"
+        },
+        "country": {
+          "name": "Country"
+        },
+        "region": {
+          "name": "Region"
+        },
+        "type": {
+          "name": "Type"
+        },
+        "price": {
+          "name": "Price"
+        },
+        "currency": {
+          "name": "Currency"
+        },
+        "request_id": {
+          "name": "Request id"
+        }
+      }
+    },
+    "place_bottle": {
+      "name": "Posicionar garrafa",
+      "description": "Posicione a garrafa em uma vaga livre.",
+      "fields": {
+        "cellar": {
+          "name": "Cellar"
+        },
+        "bottle": {
+          "name": "Bottle"
+        },
+        "rack": {
+          "name": "Rack"
+        },
+        "position": {
+          "name": "Position"
+        },
+        "source_rack": {
+          "name": "Source rack"
+        },
+        "source_position": {
+          "name": "Source position"
+        }
+      }
+    }
+  }
+}

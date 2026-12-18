@@ -1,0 +1,86 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Cellarion Extended",
+        "description": "Use your cellar ID and a personal token from cellarion.app. Read is required. Add write for bottle registration and moves.",
+        "data": {
+          "cellar": "Cellar ID",
+          "token": "API token"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not reach Cellarion.",
+      "invalid_auth": "Check your cellar ID, token and permissions."
+    },
+    "abort": {
+      "already_configured": "Cellar already configured."
+    }
+  },
+  "services": {
+    "add_bottle": {
+      "name": "Add bottle",
+      "description": "Add a 750 ml bottle using a wine ID or a new wine description.",
+      "fields": {
+        "cellar": {
+          "name": "Cellar"
+        },
+        "vintage": {
+          "name": "Vintage"
+        },
+        "wine_id": {
+          "name": "Wine id"
+        },
+        "name": {
+          "name": "Name"
+        },
+        "producer": {
+          "name": "Producer"
+        },
+        "country": {
+          "name": "Country"
+        },
+        "region": {
+          "name": "Region"
+        },
+        "type": {
+          "name": "Type"
+        },
+        "price": {
+          "name": "Price"
+        },
+        "currency": {
+          "name": "Currency"
+        },
+        "request_id": {
+          "name": "Request id"
+        }
+      }
+    },
+    "place_bottle": {
+      "name": "Place bottle",
+      "description": "Place a bottle in an empty slot.",
+      "fields": {
+        "cellar": {
+          "name": "Cellar"
+        },
+        "bottle": {
+          "name": "Bottle"
+        },
+        "rack": {
+          "name": "Rack"
+        },
+        "position": {
+          "name": "Position"
+        },
+        "source_rack": {
+          "name": "Source rack"
+        },
+        "source_position": {
+          "name": "Source position"
+        }
+      }
+    }
+  }
+}

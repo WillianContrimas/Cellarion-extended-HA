@@ -1,0 +1,16 @@
+/www/
+/dist/
+/work/
+__pycache__/
+*.py[cod]
+.venv/
+.env*
+.storage/
+secrets.yaml
+configuration.yaml
+*.log
+*.zip
+.DS_Store
+Thumbs.db
+
+/LEIA-ME.txt

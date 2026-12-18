@@ -1,0 +1,19 @@
+type: vertical-stack
+cards:
+  - type: custom:cellarion-pairing
+  - type: custom:cellarion-summary
+  - type: custom:cellarion-chart
+    view: phase
+  - type: custom:cellarion-chart
+    view: region
+  - type: custom:cellarion-rack
+    rack: Dual Zone
+    geometry_entity: sensor.cellarion_extended_racks
+  - type: custom:cellarion-rack
+    rack: Rack 1
+    geometry_entity: sensor.cellarion_extended_racks
+  - type: custom:cellarion-chart
+    view: maturity
+  - type: custom:cellarion-chart
+    view: type
+  - type: custom:cellarion-add

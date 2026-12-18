@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.traineddata binary
+*.png binary
+custom_components/cellarion_extended/www/cellarion-ocr/* -text linguist-vendored
