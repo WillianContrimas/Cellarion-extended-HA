@@ -19,7 +19,7 @@
 1. Configure a [integração original](https://github.com/jagduvi1/ha-cellarion) e confirme que a ação `cellarion.get_bottles` retorna o inventário. Copie o valor de `cellars[].id` da adega desejada. Não use o valor de `entry_id` como ID da adega.
 2. Abra **HACS → ⋮ → Repositórios personalizados**. Cole `https://github.com/WillianContrimas/Cellarion-extended-HA` e selecione **Integração**. Baixe Cellarion Extended. Para instalar manualmente, copie somente a pasta completa `custom_components/cellarion_extended` para `/config/custom_components/`.
 3. Reinicie o Home Assistant. Em **Configurações → Dispositivos e serviços → Adicionar integração**, procure Cellarion Extended. Informe o ID e um token pessoal do Cellarion com permissão `read`. Para cadastro e movimentação, inclua `write`. O consumo usa a permissão `consume` da integração original.
-4. Em **Configurações → Painéis → Recursos**, cadastre **uma única vez** o módulo JavaScript `/cellarion_extended/cellarion.js?v=1.0.0`. Recarregue o navegador.
+4. Em **Configurações → Painéis → Recursos**, cadastre **uma única vez** o módulo JavaScript `/cellarion_extended/cellarion.js?v=1.0.1`. Recarregue o navegador.
 5. Confira a entidade `sensor.cellarion_extended_racks`. O estado indica o número de racks. Adicione um cartão manual e substitua o nome pelo do seu rack.
 
 ```yaml
@@ -41,11 +41,11 @@ O cadastro manual e a busca de rótulos funcionam sem atalho. Para fotografar, e
 
 Para testar sem cadastrar, pare na revisão. Consulte [diagnóstico e privacidade](VISION.md) se a notificação ou o texto não chegar. O iPhone envia o texto reconhecido ao Home Assistant. Não é preciso contratar uma API de IA.
 
-## Atualizar para a versão 1.0.0
+## Atualizar para a versão 1.0.1
 
 Faça backup do Home Assistant. Atualize o Cellarion Extended pelo HACS ou substitua a pasta completa da integração na instalação manual. Reinicie o HA, edite o recurso JavaScript existente conforme o passo 4 da instalação e recarregue o painel. Remova cartões de teste e recursos duplicados. O atalho de duas ações da 0.7.13 continua válido. Se o atalho antigo tiver Dicionário, Executar ação ou Abrir App, deixe somente as duas ações acima.
 
-Para vinhos de sobremesa, escolha **Sobremesa · Late Harvest**. O catálogo usa o tipo `dessert`. Ao informar um preço em BRL, preencha a cotação em reais por dólar e confira o valor convertido em USD antes de salvar.
+Para vinhos de sobremesa, escolha **Late Harvest · Sobremesa**. O catálogo usa o tipo `dessert`. Ao informar um preço em BRL, preencha a cotação em reais por dólar e confira o valor convertido em USD antes de salvar.
 
 ## Cards
 

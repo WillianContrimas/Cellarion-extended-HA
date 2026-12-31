@@ -11,7 +11,7 @@ See your wine racks in Home Assistant, find a bottle for dinner and update your 
 1. Install and configure [ha-cellarion](https://github.com/jagduvi1/ha-cellarion). In **Developer Tools → Actions**, run `cellarion.get_bottles`. Copy the ID of your cellar from `cellars`. The integration entry ID is a different value.
 2. In **HACS → ⋮ → Custom repositories**, add `https://github.com/WillianContrimas/Cellarion-extended-HA` as **Integration**. Download Cellarion Extended. For manual installation, copy the complete `custom_components/cellarion_extended` folder into `/config/custom_components/`.
 3. Restart Home Assistant. Open **Settings → Devices & services → Add integration**, choose **Cellarion Extended**, then enter your cellar ID and a personal Cellarion token. Use `read` for layouts. Add `write` to register or move bottles. Recording consumption uses the original integration's `consume` permission.
-4. Under **Settings → Dashboards → Resources**, add `/cellarion_extended/cellarion.js?v=1.0.0` as a **JavaScript module**. Reload the dashboard.
+4. Under **Settings → Dashboards → Resources**, add `/cellarion_extended/cellarion.js?v=1.0.1` as a **JavaScript module**. Reload the dashboard.
 5. Verify that `sensor.cellarion_extended_racks` shows the rack count. Add a manual card and replace the example rack name with yours.
 
 ```yaml
@@ -33,11 +33,11 @@ Manual entry and existing wine search work without a shortcut. To scan, sign in 
 
 For a dry run, stop at Review. See [troubleshooting and privacy](VISION.md) if the notification or text does not arrive. The iPhone sends recognized text to Home Assistant. No separate AI account is required.
 
-## Upgrading to 1.0.0
+## Upgrading to 1.0.1
 
 Back up Home Assistant. In HACS, update Cellarion Extended. For a manual install, replace the entire integration folder. Restart Home Assistant and edit your existing JavaScript resource to match step 4 above. Reload the dashboard. Remove old test cards and duplicate resources. The two-action shortcut from 0.7.13 still works. Older shortcuts with a dictionary, a service call or Open App should be reduced to the two actions above.
 
-Choose **Dessert · Late Harvest** for dessert wines. The catalog stores these as `dessert`. When entering BRL, supply the BRL per USD exchange rate and check the converted USD amount before saving.
+Choose **Late Harvest · Dessert** for dessert wines. The catalog stores these as `dessert`. When entering BRL, supply the BRL per USD exchange rate and check the converted USD amount before saving.
 
 ## Choose a card
 

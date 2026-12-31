@@ -187,7 +187,7 @@ class AddBottle extends HTMLElement{
  <label>${tr("Grapes (optional, comma separated)","Uvas (opcional, separe por vírgula)")}<input name="grapes" maxlength="200" placeholder="Chardonnay"></label>
  <label>${tr("Country","País")}<input name="country" required></label><label>${tr("Region (optional)","Região (opcional)")}<input name="region"></label>
  <label>${tr("Appellation (optional)","Denominação (opcional)")}<input name="appellation" maxlength="200"></label>
- <label>${tr("Type","Tipo")}<select name="type" required><option value="">—</option><option value="red">${tr("Red","Tinto")}</option><option value="white">${tr("White","Branco")}</option><option value="rosé">Rosé</option><option value="sparkling">${tr("Sparkling","Espumante")}</option><option value="dessert">${tr("Dessert · Late Harvest","Sobremesa · Late Harvest")}</option></select></label></fieldset>
+ <label>${tr("Type","Tipo")} · v1.0.1<select name="type" required><option value="">—</option><option value="red">${tr("Red","Tinto")}</option><option value="white">${tr("White","Branco")}</option><option value="rosé">Rosé</option><option value="sparkling">${tr("Sparkling","Espumante")}</option><option value="dessert">${tr("Late Harvest · Dessert","Late Harvest · Sobremesa")}</option></select></label></fieldset>
  <label>${tr("Vintage","Safra")}<input name="vintage" required pattern="[0-9]{4}|NV" placeholder="${tr("2023 or NV","2023 ou NV")}"></label>
  <div class="row"><label>${tr("Price (optional)","Preço (opcional)")}<input type="text" inputmode="decimal" maxlength="14" name="price"></label><label>${tr("Currency","Moeda")}<select name="currency"><option>USD</option><option value="BRL">BRL → USD</option><option>EUR</option></select></label></div>
  <label hidden style="display:none" id="rateLabel">${tr('BRL per USD · only USD is saved','Reais por US$ 1 · somente USD será salvo')}<input id="rate" inputmode="decimal" maxlength="16"></label></fieldset>
@@ -724,7 +724,7 @@ function shortcutReceiver(owner,form,wine,box,apply){
    if(active!==req)return
    if(!ack?.ready){
     stop()
-    notice.textContent=tr('Update integration and restart HA.','Atualize a integração para 1.0.0 e reinicie o HA.')
+    notice.textContent=tr('Update integration and restart HA.','Atualize a integração para 1.0.1 e reinicie o HA.')
     return
    }
    await owner.h.callWS({type:'call_service',domain:'notify',service:target.value,service_data:{

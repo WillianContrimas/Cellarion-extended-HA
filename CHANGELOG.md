@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1
+
+- Show the loaded card version next to Type and put Late Harvest first in the dessert option. The Cellarion value remains `dessert`.
+- Include standard and high-density brand assets, and declare config-entry-only setup.
+- Update the existing dashboard resource to `/cellarion_extended/cellarion.js?v=1.0.1`. Keep only one Cellarion Extended JavaScript resource.
+
 ## 1.0.0
 
 - Browse grid racks and wine cabinets, explore inventory charts and find food pairings.

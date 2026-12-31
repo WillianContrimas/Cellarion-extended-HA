@@ -17,6 +17,8 @@ for path in component.glob("translations/*.json"):
     translation = json.loads(path.read_text(encoding="utf8"))
     assert set(translation["services"]) == {"add_bottle", "place_bottle"}
 assert (component / "brand/icon.png").read_bytes().startswith(b"\x89PNG")
+for icon, size in [("icon.png",256),("icon@2x.png",512)]:
+    assert (component/"brand"/icon).read_bytes()[16:24] == size.to_bytes(4,"big")*2
 assert set(json.loads((component/"services.yaml").read_text(encoding="utf8"))) == {"add_bottle","place_bottle"}
 assert {f.name for f in (component/"www").iterdir()} == {"cellarion.js"}
 for file in component.rglob("*"):

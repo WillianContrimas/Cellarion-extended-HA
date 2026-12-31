@@ -161,3 +161,18 @@ test("dessert wines use the localized rack and chart category",()=>{
   assert.equal(vm.runInContext("wineTypes()[4]",ctx),label)
  }
 })
+test('new wine form renders Late Harvest in both locales and entry points',async()=>{
+ const registry=new Map(),rendered=Error('rendered')
+ const scope=vm.createContext({HTMLElement:class{attachShadow(){this.shadowRoot={querySelector(){throw rendered}}}},customElements:{get:k=>registry.get(k),define:(k,v)=>registry.set(k,v)}})
+ vm.runInContext(fs.readFileSync('custom_components/cellarion_extended/www/cellarion.js','utf8'),scope)
+ const version=JSON.parse(fs.readFileSync('custom_components/cellarion_extended/manifest.json','utf8')).version
+ for(const language of ['en','pt-BR'])for(const dest of [null,{name:'Rack',position:1}]){
+  scope.setLanguage({language})
+  const card=new (registry.get('cellarion-add'))()
+  card.c={dest}
+  await assert.rejects(card.init(),e=>e===rendered)
+  assert.ok(card.shadowRoot.innerHTML.includes('v'+version+'<select name="type"'))
+  const select=card.shadowRoot.innerHTML.match(/<select name="type".*?<\/select>/)[0]
+  assert.match(select,/<option value="dessert">Late Harvest · (Dessert|Sobremesa)<\/option>/)
+ }
+})
