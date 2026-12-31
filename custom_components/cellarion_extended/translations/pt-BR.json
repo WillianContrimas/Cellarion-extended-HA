@@ -55,6 +55,12 @@
         },
         "request_id": {
           "name": "ID da solicitação"
+        },
+        "grapes": {
+          "name": "Uvas separadas por vírgula"
+        },
+        "appellation": {
+          "name": "Denominação"
         }
       }
     },

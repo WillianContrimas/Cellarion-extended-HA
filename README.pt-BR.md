@@ -2,7 +2,7 @@
 
 <img src="custom_components/cellarion_extended/brand/icon.png" alt="Cellarion Extended" width="96">
 
-**Home Assistant integration and Lovelace cards for Cellarion.** Visualize wine racks, find food pairings and manage bottles. Independent community project for cellarion.app. Requires [ha-cellarion](https://github.com/jagduvi1/ha-cellarion). English and Brazilian Portuguese.
+**Integração e cards para Home Assistant.** Visualize racks, encontre harmonizações e gerencie garrafas. Projeto independente para cellarion.app. Requer [ha-cellarion](https://github.com/jagduvi1/ha-cellarion).
 
 [English](README.md)
 
@@ -19,7 +19,7 @@
 1. Configure a [integração original](https://github.com/jagduvi1/ha-cellarion) e confirme que a ação `cellarion.get_bottles` retorna o inventário. Copie o valor de `cellars[].id` da adega desejada. Não use o valor de `entry_id` como ID da adega.
 2. Abra **HACS → ⋮ → Repositórios personalizados**. Cole `https://github.com/WillianContrimas/Cellarion-extended-HA` e selecione **Integração**. Baixe Cellarion Extended. Para instalar manualmente, copie somente a pasta completa `custom_components/cellarion_extended` para `/config/custom_components/`.
 3. Reinicie o Home Assistant. Em **Configurações → Dispositivos e serviços → Adicionar integração**, procure Cellarion Extended. Informe o ID e um token pessoal do Cellarion com permissão `read`. Para cadastro e movimentação, inclua `write`. O consumo usa a permissão `consume` da integração original.
-4. Em **Configurações → Painéis → Recursos**, cadastre **uma única vez** o módulo JavaScript `/cellarion_extended/cellarion.js?v=0.7.0`. Recarregue o navegador.
+4. Em **Configurações → Painéis → Recursos**, cadastre **uma única vez** o módulo JavaScript `/cellarion_extended/cellarion.js?v=1.0.0`. Recarregue o navegador.
 5. Confira a entidade `sensor.cellarion_extended_racks`. O estado indica o número de racks. Adicione um cartão manual e substitua o nome pelo do seu rack.
 
 ```yaml
@@ -28,9 +28,24 @@ rack: Rack 1
 geometry_entity: sensor.cellarion_extended_racks
 ```
 
-### Atualização da série 0.5 ou 0.6
+## Ler um rótulo com o iPhone
 
-Faça backup. Substitua a pasta da integração inteira, incluindo a nova subpasta `www`. Reinicie e **edite** o recurso anterior `/local/cellarion.js` para usar o endereço do passo 4. Não cadastre dois módulos. Não é preciso atualizar arquivos em `/config/www` nem recriar a configuração existente.
+O cadastro manual e a busca de rótulos funcionam sem atalho. Para fotografar, entre no app Home Assistant Companion no iPhone com a mesma conta administradora do painel e permita as notificações desse servidor.
+
+1. Abra o aplicativo **Atalhos** no iPhone, toque em **+** e dê ao atalho o nome exato `Cellarion OCR`.
+2. Adicione **Tirar Foto**. Escolha uma foto, a câmera traseira e a prévia da câmera.
+3. Adicione **Extrair Texto da Imagem**. Confira se a entrada é a variável azul **Foto** da ação anterior. Deixe essa ação por último. O Companion usa o resultado automaticamente.
+4. Salve o atalho. No Home Assistant, abra uma vaga do rack ou o card de cadastro. Selecione **Novo rótulo → iPhone · Ler por notificação**.
+5. Escolha seu iPhone e toque em **Fotografar por notificação · retorno automático**. Toque na **nova notificação** para iniciar o atalho, permita o acesso à câmera e fotografe a frente do rótulo.
+6. Ao voltar ao painel, confira o texto reconhecido. Toque nas sugestões para indicar produtor, vinho, uvas e safra. Complete os campos, escolha o tipo e toque em **Revisar cadastro**. Confirme somente após conferir os dados.
+
+Para testar sem cadastrar, pare na revisão. Consulte [diagnóstico e privacidade](VISION.md) se a notificação ou o texto não chegar. O iPhone envia o texto reconhecido ao Home Assistant. Não é preciso contratar uma API de IA.
+
+## Atualizar para a versão 1.0.0
+
+Faça backup do Home Assistant. Atualize o Cellarion Extended pelo HACS ou substitua a pasta completa da integração na instalação manual. Reinicie o HA, edite o recurso JavaScript existente conforme o passo 4 da instalação e recarregue o painel. Remova cartões de teste e recursos duplicados. O atalho de duas ações da 0.7.13 continua válido. Se o atalho antigo tiver Dicionário, Executar ação ou Abrir App, deixe somente as duas ações acima.
+
+Para vinhos de sobremesa, escolha **Sobremesa · Late Harvest**. O catálogo usa o tipo `dessert`. Ao informar um preço em BRL, preencha a cotação em reais por dólar e confira o valor convertido em USD antes de salvar.
 
 ## Cards
 
@@ -46,7 +61,7 @@ Veja o [exemplo de painel](painel.yaml). Ajuste os nomes. Para várias contas, i
 
 ## Limitações e segurança
 
-A versão 0.7.0 está em validação. Usa exclusivamente o serviço hospedado em cellarion.app. Requer uma versão da integração original que ofereça o inventário e uma API com suporte a racks. Formatos modulares e outras geometrias especiais não são suportados. A busca usa palavras-chave locais, sem IA externa. A câmera depende do dispositivo, não armazena a foto no cadastro e pode errar a identificação.
+A integração usa exclusivamente o serviço hospedado em cellarion.app. Requer uma versão da integração original que ofereça o inventário e uma API com suporte a racks. Formatos modulares e outras geometrias especiais não são suportados. A busca usa palavras-chave locais, sem IA externa. A câmera depende do dispositivo, não armazena a foto no cadastro e pode errar a identificação.
 
 As operações de escrita da interface exigem administrador. Cadastro e posicionamento são operações separadas. Se a segunda falhar, confira o inventário e procure a opção **Já cadastrada** antes de tentar outra vaga. O consumo altera a adega real. Nunca cole tokens no YAML do painel, em issues ou em logs públicos. Proteja os backups do Home Assistant.
 
@@ -56,4 +71,8 @@ O código distribuído fica em `custom_components/cellarion_extended/`, inclusiv
 
 ## Licença
 
-[MIT](LICENSE) para o código próprio. Os componentes de OCR mantêm suas [licenças originais](THIRD_PARTY.md).
+[MIT](LICENSE) para o código próprio.
+
+## Cadastro e busca
+
+Digite os dados ou use [a leitura por notificação do iPhone](VISION.md). Em **Buscar rótulo existente**, digite parte do produtor ou do vinho. A ordem das palavras e os acentos são opcionais. Toque em um rótulo para cadastrar uma nova garrafa. Em uma vaga, **Já cadastrada** posiciona uma garrafa sem criar outra. Confira a safra antes de confirmar.

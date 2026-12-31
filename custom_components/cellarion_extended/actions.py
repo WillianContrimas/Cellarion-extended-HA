@@ -1,11 +1,26 @@
 from uuid import uuid4
 import math
+import re
+import unicodedata
 import voluptuous as vol
 from aiohttp import ClientError
 from homeassistant.core import SupportsResponse
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from .const import DOMAIN
+
+def clean_field(value):
+    return " ".join(unicodedata.normalize("NFC", value).split())
+
+
+def rejection(status, data):
+    # Only show short validation errors. Never expose headers, raw bodies or tokens.
+    message = data.get("error") if isinstance(data, dict) else None
+    if not isinstance(message, str):
+        message = ""
+    message = re.sub(r"(?i)cel_[a-z0-9_-]+|bearer\s+\S+", "[redacted]", message)
+    return {"created": False, "rejected": status, "detail": clean_field(message)[:180]}
+
 
 def register(hass):
     async def authorize(call):
@@ -66,7 +81,10 @@ def register(hass):
         else:
             if not all(d.get(k, "").strip() for k in ("name","producer","country","type")):
                 raise HomeAssistantError(translation_domain=DOMAIN, translation_key="wine")
-            body["newWine"] = {k:d[k].strip() for k in ("name","producer","country","type","region") if d.get(k)}
+            body["newWine"] = {k:clean_field(d[k]) for k in ("name","producer","country","type","appellation","region") if d.get(k)}
+            grapes = list(dict.fromkeys(clean_field(item) for item in re.split(r"[,;]", d.get("grapes", "")) if item.strip()))
+            if grapes:
+                body["newWine"]["grapes"] = grapes
         if "price" in d:
             if not math.isfinite(d["price"]) or "currency" not in d:
                 raise HomeAssistantError(translation_domain=DOMAIN, translation_key="price")
@@ -78,14 +96,22 @@ def register(hass):
                 "https://cellarion.app/api/bottles", json=body, headers=headers,
                 allow_redirects=False, timeout=30
             ) as res:
+                if res.status in (400, 404, 413, 422):
+                    try:
+                        problem = await res.json(content_type=None)
+                    except (ValueError, ClientError, TimeoutError):
+                        problem = {}
+                    return rejection(res.status, problem)
+                if res.status >= 500 or res.status == 408:
+                    raise HomeAssistantError(translation_domain=DOMAIN, translation_key="uncertain")
                 if res.status not in (200,201):
                     reason = {403:"scope",
                               401:"token",429:"limit"}.get(res.status,"details")
                     raise HomeAssistantError(translation_domain=DOMAIN, translation_key=reason, translation_placeholders={"status":str(res.status)})
-                data = await res.json()
-                if res.status == 201 and data.get("bottle"):
+                data = await res.json(content_type=None)
+                if data.get("bottle"):
                     bottle = data["bottle"]
-                    return {"created": True, "bottle": bottle.get("_id") or bottle.get("id")}
+                    return {"created": True, "bottle": bottle if isinstance(bottle, str) else bottle.get("_id") or bottle.get("id")}
                 if data.get("candidates"):
                     return {"created": False, "matches":[
                         {k:c["wine"].get(k) for k in ("_id","producer","name","country","region","type")}
@@ -101,7 +127,7 @@ def register(hass):
         vol.Optional("price"):vol.All(vol.Coerce(float),vol.Range(min=0)),
         vol.Optional("currency"):vol.Match(r"^[A-Z]{3}$"),
         vol.Optional("request_id"):vol.Match(r"^[a-f0-9-]{36}$"),
-        **{vol.Optional(k):vol.All(str,vol.Length(max=200)) for k in ("name","producer","country","type","region")}
+        **{vol.Optional(k):vol.All(str,vol.Length(max=200)) for k in ("name","producer","country","type","appellation","region","grapes")}
     })
     hass.services.async_register(DOMAIN,"add_bottle",add,schema=schema,supports_response=SupportsResponse.ONLY)
 

@@ -31,5 +31,7 @@ jobs:
         with:
           node-version: 22
       - run: python tools/check.py
+      - run: python tests/add_offline.py
+      - run: python tests/vision_ws_offline.py
       - run: node --check custom_components/cellarion_extended/www/cellarion.js
       - run: node --test tests/cards.cjs

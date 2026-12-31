@@ -66,6 +66,18 @@
         "selector": {
           "text": {}
         }
+      },
+      "grapes": {
+        "required": false,
+        "selector": {
+          "text": {}
+        }
+      },
+      "appellation": {
+        "required": false,
+        "selector": {
+          "text": {}
+        }
       }
     }
   },

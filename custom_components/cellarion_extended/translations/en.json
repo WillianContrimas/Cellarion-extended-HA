@@ -55,6 +55,12 @@
         },
         "request_id": {
           "name": "Request ID"
+        },
+        "grapes": {
+          "name": "Comma-separated grapes"
+        },
+        "appellation": {
+          "name": "Appellation"
         }
       }
     },

@@ -20,7 +20,7 @@ function renderWood(g,slots,color){
  return '<div class="wood" style="aspect-ratio:'+width+'/'+height+';max-width:'+Math.round(660*width/height)+'px">'+html+'</div>'
 }
 const colors=['#8a1028','#c8b850','#d06888','#88a848','#935c42','#678796']
-const wineTypes=()=>[tr('Red','Tinto'),tr('White','Branco'),'Rosé',tr('Sparkling','Espumante')]
+const wineTypes=()=>[tr('Red','Tinto'),tr('White','Branco'),'Rosé',tr('Sparkling','Espumante'),tr('Dessert','Sobremesa')]
 const demo=Array.from({length:32},(_,i)=>i%7===3||i===14?null:{
  name:['Reserva','Chardonnay','Rosé','Brut'][i%9<5?0:i%3+1],get type(){return wineTypes()[i%9<5?0:i%3+1]},
  region:['Douro','Serra Gaúcha','Mendoza','Rioja','Alentejo'][i%5],year:2017+i%7,price:68+i*6,rating:3.6+i%8/10,drinkTo:2027+i%6})
@@ -61,7 +61,7 @@ function adapt(d,c,isRack){
  if((isRack||c.rack)&&matches.length!==1)throw Error(tr("Enter a unique rack name or ID.","Informe o nome ou ID de um rack válido e único."))
  const list=d.bottles.filter(b=>!b.consumed&&(!c.rack||b.location?.rack===matches[0].id)).map(b=>{
  const w=d.wines[b.wine]||{},l=b.location||{}
- return {...l,id:b.id,cellar:b.cellar,status:b.status,maturity:b.maturity,window:b.window,image:b.image||w.image,profile:w.profile,grapes:w.grapes,country:w.country,notes:b.notes,rawRating:b.rating,scale:b.ratingScale,size:b.size,purchaseDate:b.purchaseDate,purchaseLocation:b.purchaseLocation,name:[w.producer,w.displayName||w.name||b.pending?.name].filter(Boolean).join(' ')||tr("Unnamed","Sem nome"),year:b.vintage,type:({red:tr("Red","Tinto"),white:tr("White","Branco"),'rosé':'Rosé',rose:'Rosé',sparkling:tr("Sparkling","Espumante")})[w.type]||w.type||tr("Other","Outro"),region:w.region,price:b.price,currency:b.currency,rating:b.ratingScale=='5'?b.rating:null,drinkTo:b.window?.drinkTo,phase:phaseNames()[b.maturity]||tr("Unknown","Sem informação")}
+ return {...l,id:b.id,cellar:b.cellar,status:b.status,maturity:b.maturity,window:b.window,image:b.image||w.image,profile:w.profile,grapes:w.grapes,country:w.country,notes:b.notes,rawRating:b.rating,scale:b.ratingScale,size:b.size,purchaseDate:b.purchaseDate,purchaseLocation:b.purchaseLocation,name:[w.producer,w.displayName||w.name||b.pending?.name].filter(Boolean).join(' ')||tr("Unnamed","Sem nome"),year:b.vintage,type:({red:tr("Red","Tinto"),white:tr("White","Branco"),'rosé':'Rosé',rose:'Rosé',sparkling:tr("Sparkling","Espumante"),dessert:tr("Dessert","Sobremesa")})[w.type]||w.type||tr("Other","Outro"),region:w.region,price:b.price,currency:b.currency,rating:b.ratingScale=='5'?b.rating:null,drinkTo:b.window?.drinkTo,phase:phaseNames()[b.maturity]||tr("Unknown","Sem informação")}
  })
  if(!isRack)return list
  const last=Math.max(0,...list.map(w=>w.position))
@@ -184,16 +184,22 @@ class AddBottle extends HTMLElement{
  <form><fieldset><label>${tr("Cellar","Adega")}<select name="cellar"></select></label>
  <label>${tr("Wine","Rótulo")}<select name="wine_id"><option value="">${tr("New wine","Novo rótulo")}</option></select></label>
  <fieldset id="fresh"><label>${tr("Producer","Produtor")}<input name="producer" required></label><label>${tr("Wine name","Vinho")}<input name="name" required></label>
+ <label>${tr("Grapes (optional, comma separated)","Uvas (opcional, separe por vírgula)")}<input name="grapes" maxlength="200" placeholder="Chardonnay"></label>
  <label>${tr("Country","País")}<input name="country" required></label><label>${tr("Region (optional)","Região (opcional)")}<input name="region"></label>
- <label>${tr("Type","Tipo")}<select name="type"><option value="red">${tr("Red","Tinto")}</option><option value="white">${tr("White","Branco")}</option><option value="rosé">Rosé</option><option value="sparkling">${tr("Sparkling","Espumante")}</option></select></label></fieldset>
+ <label>${tr("Appellation (optional)","Denominação (opcional)")}<input name="appellation" maxlength="200"></label>
+ <label>${tr("Type","Tipo")}<select name="type" required><option value="">—</option><option value="red">${tr("Red","Tinto")}</option><option value="white">${tr("White","Branco")}</option><option value="rosé">Rosé</option><option value="sparkling">${tr("Sparkling","Espumante")}</option><option value="dessert">${tr("Dessert · Late Harvest","Sobremesa · Late Harvest")}</option></select></label></fieldset>
  <label>${tr("Vintage","Safra")}<input name="vintage" required pattern="[0-9]{4}|NV" placeholder="${tr("2023 or NV","2023 ou NV")}"></label>
- <div class="row"><label>${tr("Price (optional)","Preço (opcional)")}<input type="number" min="0" step="0.01" name="price"></label><label>${tr("Currency","Moeda")}<select name="currency"><option>USD</option><option>BRL</option><option>EUR</option></select></label></div></fieldset>
+ <div class="row"><label>${tr("Price (optional)","Preço (opcional)")}<input type="text" inputmode="decimal" maxlength="14" name="price"></label><label>${tr("Currency","Moeda")}<select name="currency"><option>USD</option><option value="BRL">BRL → USD</option><option>EUR</option></select></label></div>
+ <label hidden style="display:none" id="rateLabel">${tr('BRL per USD · only USD is saved','Reais por US$ 1 · somente USD será salvo')}<input id="rate" inputmode="decimal" maxlength="16"></label></fieldset>
  <output role="status">${tr("Loading inventory…","Carregando inventário…")}</output><button type="submit" disabled>${tr("Review","Revisar cadastro")}</button><button type="button" hidden>${tr("Edit","Editar")}</button></form></details></ha-card>`
  const f=root.querySelector('form'),box=f.querySelector('fieldset'),out=f.querySelector('output'),[send,edit]=f.querySelectorAll('button')
  const {cellar,wine_id:wine}=f.elements,fresh=root.querySelector('#fresh')
+ let data
+ const knownProducers=[]
  const option=(s,id,label)=>{const o=document.createElement('option');o.value=id;o.textContent=label;s.append(o)}
  try{
- const data=await inventory(this.h,this.c.entry_id)
+ data=await inventory(this.h,this.c.entry_id)
+ for(const w of Object.values(data.wines||{}))if(w?.producer)knownProducers.push(w.producer)
  for(const c of data.cellars)if(['owner','editor'].includes(c.role)&&(!this.c.cellar||this.c.cellar===c.id))option(cellar,c.id,c.name)
  if(!cellar.length)throw Error(tr("No editable cellar found.","Nenhuma adega editável encontrada."))
  if(dest){
@@ -202,27 +208,50 @@ class AddBottle extends HTMLElement{
  const w=data.wines[b.wine]||{}
  option(wine,'existing:'+b.id,tr("Already in cellar · ","Já cadastrada · ")+[w.producer,w.name,b.vintage,b.id.slice(-5)].filter(Boolean).join(' · '))
  }}
- for(const [id,w] of Object.entries(data.wines))option(wine,id,[w.producer,w.displayName||w.name,w.region].filter(Boolean).join(' · '))
+ for(const [id,w] of Object.entries(data.wines))option(wine,id,[w.producer,w.displayName||w.name,w.region?.name||w.region].filter(Boolean).join(' · '))
  }catch(e){out.textContent=e.message;return}
  let payload=null,busy=false
+ const rate=root.querySelector('#rate'),rateLabel=root.querySelector('#rateLabel')
+ const updateRate=()=>{
+ const show=!existing()&&f.elements.currency.value==='BRL'&&!!f.elements.price.value.trim()
+ rateLabel.hidden=!show;rateLabel.style.display=show?'grid':'none'
+ }
+ f.elements.price.oninput=f.elements.currency.onchange=updateRate
  const existing=()=>wine.value.startsWith('existing:')
- const reset=()=>{payload=null;for(const k of ['vintage','price','currency']){
+ const reset=()=>{payload=null;send.hidden=false;for(const k of ['vintage','price','currency']){
  const field=f.elements[k];field.disabled=field.parentElement.hidden=existing()
- }box.disabled=false;fresh.hidden=fresh.disabled=!!wine.value;send.disabled=false;edit.hidden=true;send.textContent=tr("Review","Revisar cadastro");out.textContent=dest?tr("Add a 750 ml bottle or place an existing bottle.","Novo cadastro de 750 ml ou garrafa já cadastrada sem posição."):label}
- reset();wine.onchange=reset;edit.onclick=reset;camera(f,wine,out)
+ }updateRate();box.disabled=false;fresh.hidden=fresh.disabled=!!wine.value;send.disabled=false;edit.hidden=true;send.textContent=tr("Review","Revisar cadastro");out.textContent=dest?tr("Add a 750 ml bottle or place an existing bottle.","Novo cadastro de 750 ml ou garrafa já cadastrada sem posição."):label}
+ reset();wine.onchange=reset;edit.onclick=reset
+ nativeLabelUI(f,wine,knownProducers,this)
+ wineSearch(f,wine,data.wines)
  f.onsubmit=async e=>{
- e.preventDefault();if(busy||send.disabled||send.hidden)return
+ e.preventDefault()
+ if(busy||send.disabled||send.hidden)return
  if(!payload){
  payload=Object.fromEntries(new FormData(f))
+ for(const key of ['producer','name','country','region','grapes']){
+ if(payload[key])payload[key]=payload[key].normalize('NFC').trim().replace(/\s+/g,' ')
+ }
+ if(!wine.value&&['producer','name','country'].some(k=>!payload[k]||/[�\u0000-\u001f]/u.test(payload[k]))){
+ payload=null;out.textContent=tr('Check producer, name and country.','Confira produtor, vinho e país.');return
+ }
+ if(!payload.appellation)delete payload.appellation
+ if(!payload.grapes)delete payload.grapes
  if(!payload.wine_id)delete payload.wine_id
- if(!payload.price){delete payload.price;delete payload.currency}
+ let conversion
+ try{conversion=normalizePrice(payload,rate.value)}catch(err){out.textContent=err.message;payload=null;return}
  payload.request_id='xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,k=>((crypto.getRandomValues(new Uint8Array(1))[0]&(k==='x'?15:3))|(k==='x'?0:8)).toString(16))
  box.disabled=true;edit.hidden=false;send.textContent=existing()?tr("Confirm placement","Confirmar posição"):tr("Confirm one bottle","Confirmar 1 garrafa")
- out.textContent=[cellar.selectedOptions[0].textContent,wine.value?wine.selectedOptions[0].textContent:payload.producer+' · '+payload.name,payload.vintage,!existing()&&'750 ml',payload.price&&payload.currency+' '+payload.price,label].filter(Boolean).join(' · ')
+ out.textContent=[cellar.selectedOptions[0].textContent,wine.value?wine.selectedOptions[0].textContent:[payload.producer,payload.name,payload.country,payload.region,payload.appellation,payload.grapes,payload.type].filter(Boolean).join(' · '),payload.vintage,!existing()&&'750 ml',payload.price&&conversion+payload.currency+' '+payload.price,label].filter(Boolean).join(' · ')
  return}
  this.sending=true;busy=true;send.disabled=edit.disabled=true;out.textContent=tr("Submitting…","Enviando…")
  try{
  const {response:r}=existing()?{response:{created:true,bottle:wine.value.slice(9)}}:await this.h.callWS({type:'call_service',domain:'cellarion_extended',service:'add_bottle',service_data:payload,return_response:true})
+ if(r?.rejected){
+ reset()
+ out.textContent=tr('Not added. Correct the details','Cadastro recusado. Corrija os dados')+' (HTTP '+r.rejected+'). '+(r.detail||tr('Check country, producer and vintage.','Confira país, produtor e safra.'))
+ return
+ }
  if(r?.created){
  cache.delete(this.h.connection||this.h)
  if(dest){
@@ -241,8 +270,18 @@ class AddBottle extends HTMLElement{
  }else if(r?.matches?.length){
  for(const m of r.matches)option(wine,m._id,[tr("Suggestion","Sugestão"),m.producer,m.name,m.region?.name,m.country?.name,m.type].filter(Boolean).join(' · '))
  reset();out.textContent=tr("Nothing added. Check the suggestions at the end of the list and select the correct wine.","Nada cadastrado. Confira as sugestões no fim da lista de rótulos e selecione a correta.")
- }else throw Error(tr("Uncertain result. Check inventory.","Resultado incerto. Confira o inventário."))
- }catch(err){out.textContent=(err.message||tr("Submission failed.","Falha ao enviar."))+tr(" Check inventory before retrying."," Confira o inventário antes de repetir.");send.disabled=false}
+ }else throw Error(tr('Unexpected response.','Resposta inesperada.'))
+ }catch(err){
+ const message=err?.message||tr('Submission failed.','Falha ao enviar.')
+ const refused=/HTTP (401|403|429)\b/.test(message)||['scope','token','limit','price','wine','admin','cellar'].includes(err?.translation_key)
+ if(refused){reset();out.textContent=message}
+ else{
+ cache.delete(this.h.connection||this.h)
+ out.textContent=message+(/invent/i.test(message)?'':tr(' Check inventory before retrying.',' Confira o inventário antes de repetir.'))
+ // Keep the same idempotency key and payload on a retry after a lost response.
+ send.disabled=false;send.textContent=tr('Retry same request','Repetir o mesmo pedido')
+ }
+ }
  finally{this.sending=false;busy=false;edit.disabled=false}
  }
  }}
@@ -390,40 +429,375 @@ function details(owner,w){
  rs.onchange()
  })
 }
-let ocrReady
-async function recognize(file){
- const base=location.origin+'/cellarion_extended/cellarion-ocr/'
- if(!ocrReady)ocrReady=new Promise((resolve,reject)=>{
- const script=document.createElement('script');script.src=base+'tesseract.min.js';script.onload=()=>resolve(window.Tesseract);script.onerror=()=>{ocrReady=null;reject(Error())};document.head.append(script)})
- const api=await ocrReady
- const worker=await api.createWorker('por',1,{corePath:base+'core.js',workerPath:base+'worker.min.js',langPath:base.slice(0,-1),gzip:false,workerBlobURL:false,cacheMethod:'none'})
- try{return (await worker.recognize(file)).data.text}finally{await worker.terminate()}
-}
-function camera(form,wine,out){
- const input=document.createElement('input')
- input.type='file';input.accept='image/*';input.setAttribute('capture','environment')
- const label=document.createElement('label');label.textContent=tr("Scan a label with your camera","Ler rótulo com a câmera");label.append(input)
- const preview=document.createElement('small')
- wine.parentElement.before(label,preview)
- input.onchange=async()=>{
- const file=input.files[0];if(!file)return
- preview.textContent=tr("Reading label on this device…","Lendo rótulo neste dispositivo…")
- const submit=form.querySelector('button[type=submit]');submit.disabled=true;input.disabled=true
- try{
- const text=await Promise.race([recognize(file),new Promise((_,fail)=>setTimeout(()=>fail(Error()),90000))])
- const tokens=new Set(fold(text).split(' '))
- let best=0,id=''
- for(const o of wine.options){
- if(!o.value||o.value.startsWith('existing:'))continue
- const hits=fold(o.text).split(' ').filter(t=>t.length>3&&tokens.has(t)).length
- if(hits>best){best=hits;id=o.value}
+// Keep diacritics and punctuation used by wine names. Reject noisy lines instead
+// of silently turning logos, capacity and alcohol content into registry fields.
+const grapeNames=[
+ 'Teroldego',
+ 'Chardonnay','Sauvignon Blanc','Cabernet Sauvignon','Cabernet Franc','Merlot','Malbec','Pinot Noir',
+ 'Pinot Grigio','Pinot Gris','Pinot Blanc','Pinot Meunier','Pinotage','Carménère','Syrah','Shiraz',
+ 'Tannat','Petit Verdot','Tempranillo','Sangiovese','Nebbiolo','Barbera','Dolcetto','Primitivo',
+ 'Zinfandel','Grenache','Garnacha','Mourvèdre','Monastrell','Gamay','Bonarda','Carignan','Cinsault',
+ 'Touriga Nacional','Touriga Franca','Tinta Roriz','Aragonez','Trincadeira','Baga','Alicante Bouschet',
+ 'Nero d’Avola','Corvina','Rondinella','Montepulciano','Aglianico','Riesling','Gewürztraminer',
+ 'Chenin Blanc','Viognier','Torrontés','Albariño','Alvarinho','Loureiro','Arinto',
+ 'Verdejo','Vermentino','Trebbiano','Glera','Moscatel','Moscato','Muscat',
+ 'Grüner Veltliner','Marsanne','Roussanne','Fiano','Garganega','Sémillon','Tinta Barroca','Arneis'
+]
+const grapeIndex=new Map(grapeNames.map(g=>[fold(g).replaceAll(' ',''),g]))
+function distance(a,b){
+ let row=Array.from({length:b.length+1},(_,i)=>i)
+ for(let i=0;i<a.length;i++){
+ const next=[i+1]
+ for(let j=0;j<b.length;j++)next.push(Math.min(next[j]+1,row[j+1]+1,row[j]+Number(a[i]!==b[j])))
+ row=next
  }
- wine.value=best>=2?id:'';wine.onchange()
- const year=text.match(/\b(?:19|20)\d{2}\b/)?.[0]
- form.elements.vintage.value=year||''
- if(!wine.value){const lines=text.split(/\n/).map(t=>t.trim()).filter(t=>/[a-zA-Z]{3}/.test(t));form.elements.producer.value=lines[0]||'';form.elements.namedItem('name').value=lines[1]||''}
- preview.textContent=tr("Check wine, producer and vintage before confirming. Recognized text: ","Confira rótulo, produtor e safra antes de confirmar. Texto lido: ")+text.slice(0,320)
- }catch{preview.textContent=tr("Scanning unavailable. Check the cellarion-ocr folder or enter the details manually.","Leitura indisponível. Confira a pasta cellarion-ocr ou preencha manualmente.")}
- finally{submit.disabled=false;input.disabled=false;input.value=''}
+ return row[b.length]
+}
+function identifyGrape(key){
+ if(grapeIndex.has(key))return {name:grapeIndex.get(key),exact:true}
+ // Fragment observed on curved labels. A suggestion always needs a tap.
+ if(key.length>=6&&key.length<=9&&key.endsWith('onnay')&&distance(key,'donnay')<=2)return {name:'Chardonnay',exact:false}
+ if(key.length>=7&&key.length<=22){
+ const tails=[...grapeIndex].filter(([word])=>word.length-key.length<=3&&word.endsWith(key))
+ if(tails.length===1)return {name:tails[0][1],exact:false}
+ }
+ if(key.length<6||key.length>22)return null
+ let best=3,match=null
+ for(const [word,name] of grapeIndex){
+ if(Math.abs(word.length-key.length)>2||word[0]!==key[0])continue
+ const diff=distance(key,word)
+ if(diff>(key.length>=10?2:1))continue
+ if(diff<best){best=diff;match={name,exact:false}}
+ else if(diff===best)match=null
+ }
+ return match
+}
+function interpretLabel(lines,known=[]){
+ const grapes=new Map(),candidates=[],others=[]
+ const producers=new Map(known.filter(x=>typeof x==='string'&&x.trim()).map(x=>[fold(x),x]))
+ const generic=/^(?:(?:gran |grand |grande )?reserva|reserve|reserva especial|estate bottled|bottled by|produzido por|vinho branco|branco|rose|vinho fino.*|vinho de mesa.*|white wine|red blend|blend|seco|dry|brut|extra brut|docg?|ig[tp]|denominacion de origen.*|denominacao de origem.*|product of .*|argentina|brasil|brazil|chile|uruguai|uruguay|france|franca|italia|italy|portugal|espanha|spain|mendoza|bordeaux|rioja|douro|toscana|vale dos vinhedos)$/
+ for(const raw of lines){
+ if(!identifyGrape(fold(raw).replaceAll(' ',''))&&producers.has(fold(raw))){candidates.push({text:producers.get(fold(raw)),score:4});continue}
+ const parts=raw.split(/[\s,&/]+/u),rest=[]
+ for(let i=0;i<parts.length;){
+ let found=null
+ for(let count=Math.min(3,parts.length-i);count>0;count--){
+ const words=parts.slice(i,i+count).join(' ')
+ const key=fold(words).replaceAll(' ','')
+ const g=identifyGrape(key)
+ if(!g)continue
+ if(!g.exact&&count>1&&parts.slice(i,i+count).some(w=>grapeIndex.has(fold(w))))continue
+ found={...g,raw:words,count};break
+ }
+ if(!found){rest.push(parts[i++]);continue}
+ if(!grapes.get(found.name)?.exact)grapes.set(found.name,found)
+ i+=found.count
+ }
+ const text=rest.join(' ').replace(/^[\s–.-]+|[\s–.-]+$/g,'')
+ const key=fold(text)
+ if(key.length<3||!/[a-z]{3}/.test(key))continue
+ if(generic.test(key)){others.push(text);continue}
+ const score=producers.has(key)?4:/\b(vinicola|vinhedos|vinha|vinas?|bodegas?|chateau|domaine|quinta|adega|cantina|winery|wines|tenuta|finca|familia|vignobles|weingut)\b/.test(key)?3:1
+ candidates.push({text:producers.get(key)||text,score})
+ }
+ candidates.sort((a,b)=>b.score-a.score)
+ return {grapes:[...grapes.values()],candidates,others}
+}
+function showLabelPicks(form,wine,picks,result){
+ const add=(title,fn)=>{
+ const b=document.createElement('button');b.type='button';b.textContent=title
+ b.onclick=()=>{if(wine.value||b.disabled)return;fn();b.disabled=true}
+ picks.append(b)
+ }
+ const title=t=>{const el=document.createElement('strong');el.textContent=t;picks.append(el)}
+ const fields=form.elements
+ if(result.grapes.length)title(tr('Grapes · tap to confirm','Uvas · toque para confirmar'))
+ for(const g of result.grapes){
+ add(g.exact?'+ '+g.name:g.raw+' → '+g.name+'?',()=>{
+ const values=fields.grapes.value.split(/[,;]/).map(s=>s.trim()).filter(Boolean)
+ if(!values.some(v=>fold(v)===fold(g.name)))values.push(g.name)
+ fields.grapes.value=values.join(', ')
+ })
+ }
+ for(const [region,country] of result.places||[]){
+ add('+ '+[region,country].filter(Boolean).join(' · '),()=>{
+ if(!fields.country.value)fields.country.value=country
+ if(region&&!fields.region.value&&fold(fields.country.value)===fold(country))fields.region.value=region
+ })
+ }
+ if(result.candidates.length)title(tr('Possible producer or wine name','Possível produtor ou nome do vinho'))
+ for(const c of result.candidates){
+ const row=document.createElement('span');row.textContent=c.text+(c.title?tr(' · likely wine name',' · provável nome do vinho'):c.likely?tr(' · likely producer',' · provável produtor'):'')
+ picks.append(row)
+ for(const [key,caption] of [['producer',tr('Producer','Produtor')],['name',tr('Wine name','Vinho')]]){
+ const b=document.createElement('button');b.type='button';b.textContent=caption
+ b.onclick=()=>{if(!wine.value)fields.namedItem(key).value=c.text}
+ row.append(b)
+ }
+ row.style.cssText='display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:5px;align-items:center;overflow-wrap:anywhere'
+ }
+}
+
+function labelFields(raw){
+ const lines=[],years=new Set()
+ for(const line of raw.normalize('NFC').split(/\r?\n/)){
+   const clean=line.replaceAll('/', ' ').replace(/[\u200b-\u200f\ufeff]/g,'').replace(/\s+/g,' ').trim()
+   if(!clean || clean.length>200 || /�|Ã[\u0080-\u00bf]|https?:|www\.|\b(?:ml|abv|vol|sulfitos|sulfites)\b|\d\s*%/iu.test(clean))continue
+   const year=clean.match(/\b(?:19|20)\d{2}\b/g)||[]
+   for(const y of year)if(+y<=new Date().getFullYear())years.add(y)
+   const name=clean.replace(/\b(?:19|20)\d{2}\b/g,'').replace(/^[\s|:•-]+|[\s|:•-]+$/g,'').trim()
+   if(!/^[\p{L}\p{M}\d .,'’&()ºª–-]+$/u.test(name)||!/[\p{L}]{3}/u.test(name))continue
+   if(/(.)\1{3,}/u.test(name)||/^(safra|vintage|vinho|wine|tinto|red wine|vinho tinto|produto de .*)$/i.test(name))continue
+   if(!lines.includes(name))lines.push(name)
+ }
+ return {lines,year:years.size===1?[...years][0]:''}
+}
+function repairSpacedText(raw){
+ // With no bounding boxes, only join runs of three or more single letters.
+ return raw.replace(/(?<![\p{L}\d])\p{L}(?: \p{L}){2,}(?![\p{L}\d])/gu,m=>m.replaceAll(' ','')).replace(/ {2,}/g,' ')
+}
+const winePlaces=[
+ ['Mendoza','Argentina'],['Valle de Uco','Argentina'],['Salta','Argentina'],['Patagonia','Argentina'],
+ ['Serra Gaúcha','Brasil'],['Vale dos Vinhedos','Brasil'],['Campanha Gaúcha','Brasil'],
+ ['Maipo','Chile'],['Colchagua','Chile'],['Casablanca','Chile'],['Canelones','Uruguay'],
+ ['Bordeaux','France'],['Bourgogne','France'],['Champagne','France'],['Rhône','France'],
+ ['Rioja','Spain'],['Ribera del Duero','Spain'],['Douro','Portugal'],['Alentejo','Portugal'],
+ ['Piemonte','Italy'],['Toscana','Italy'],['Veneto','Italy'],['Napa Valley','United States']
+]
+function isLabelFinePrint(text){
+ return /\b(barricas?|carvalho|valhos?|americano|frances|vinhedo|garrafas?|meses|lote|parcela|uso|safra|abv|volume|oak|barrels?|months|bottles?|single parcel|single parcei)\b/.test(fold(text))||/\d\s*%/.test(text)
+}
+
+function labelMatches(lines,options){
+ const tokens=new Set(fold(lines.join(' ')).split(' ').filter(t=>t.length>=3))
+ return Array.from(options).filter(o=>o.value&&!o.value.startsWith('existing:')).map(o=>{
+ const words=new Set(fold(o.textContent).split(' ').filter(t=>t.length>=3))
+ const hits=[...words].filter(t=>tokens.has(t))
+ return {o,score:hits.length>=2?hits.length+hits.length/words.size:0}
+ }).filter(x=>x.score).sort((a,b)=>b.score-a.score).slice(0,3).map(x=>x.o)
+}
+function normalizePrice(payload,rate){
+ const value=String(payload.price??'').trim().replace(',','.')
+ if(!value){delete payload.price;delete payload.currency;return ''}
+ if(!/^\d+(?:\.\d{1,2})?$/.test(value))throw Error(tr('Check the price.','Confira o preço.'))
+ payload.price=value
+ if(payload.currency!=='BRL')return ''
+ const fx=String(rate).trim().replace(',','.')
+ if(!/^\d+(?:\.\d{1,8})?$/.test(fx)||Number(fx)<=0)throw Error(tr('Enter BRL per USD.','Informe quantos reais equivalem a US$ 1.'))
+ const [a,b='']=value.split('.'),[u,v='']=fx.split('.')
+ const cents=BigInt(a+b.padEnd(2,'0')),divisor=BigInt(u+v)
+ const usd=(cents*10n**BigInt(v.length)+divisor/2n)/divisor
+ if(cents>0n&&!usd)throw Error(tr('Check the exchange rate.','Confira a cotação.'))
+ payload.price=String(usd/100n)+'.'+String(usd%100n).padStart(2,'0')
+ payload.currency='USD'
+ return 'BRL '+value+' ÷ '+fx+' → '
+}
+function nativeLabel(text,known){
+ const lines=text.slice(0,6000).split(/\r?\n/).map(line=>repairSpacedText(line.trim())).filter(Boolean)
+ const clean=labelFields(lines.join('\n')).lines
+ const parsed=interpretLabel(clean.filter(line=>!isLabelFinePrint(line)),known)
+ parsed.lines=clean
+ parsed.places=winePlaces.filter(([region])=>clean.some(line=>fold(line)===fold(region)))
+ parsed.candidates=parsed.candidates.filter(c=>!parsed.places.some(([r])=>fold(r)===fold(c.text))).slice(0,8)
+ const years=new Set()
+ for(const line of lines){
+  if(/\b(desde|since|established|fundada|est|founded)\b/.test(fold(line)))continue
+  for(const hit of line.matchAll(/\b(?:19|20)\d{2}\b/g))if(+hit[0]<=new Date().getFullYear())years.add(hit[0])
+ }
+ return {...parsed,years:[...years]}
+}
+function nativeLabelUI(form,wine,known,owner){
+ if(!owner.h.user?.is_admin)return
+ const box=document.createElement('details'),heading=document.createElement('summary')
+ heading.textContent=tr('iPhone · Scan by notification','iPhone · Ler por notificação')
+ const results=document.createElement('div')
+ results.style.cssText='display:grid;gap:8px;margin-top:10px'
+ box.append(heading)
+ wine.parentElement.before(box)
+ const clear=()=>results.replaceChildren()
+ form.addEventListener('reset',()=>{clear();box.open=false;box.hidden=false})
+ wine.addEventListener('change',()=>{box.hidden=!!wine.value;clear()})
+ form.elements.cellar.addEventListener('change',clear)
+ shortcutReceiver(owner,form,wine,box,text=>{
+  clear()
+  if(wine.value)return
+  const raw=document.createElement('details'),title=document.createElement('summary'),body=document.createElement('div')
+  title.textContent=tr('Recognized text','Texto reconhecido')
+  body.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere'
+  body.textContent=text;raw.append(title,body)
+  const parsed=nativeLabel(text,known)
+  for(const year of parsed.years){
+   const button=document.createElement('button')
+   button.type='button';button.textContent=tr('Confirm vintage · ','Confirmar safra · ')+year
+   button.onclick=()=>{if(!wine.value)form.elements.vintage.value=year}
+   results.append(button)
+  }
+  for(const opt of labelMatches(parsed.lines,wine.options)){
+   const pick=document.createElement('button')
+   pick.type='button';pick.textContent=tr('Existing wine · ','Rótulo existente · ')+opt.textContent
+   pick.onclick=()=>{wine.value=opt.value;wine.dispatchEvent(new Event('change'));clear()}
+   results.append(pick)
+  }
+  showLabelPicks(form,wine,results,parsed)
+  if(!results.childElementCount)results.textContent=tr('Review the text and fill the fields manually.','Confira o texto e preencha os campos manualmente.')
+  results.append(raw)
+ })
+ box.append(results)
+}
+
+function shortcutReceiver(owner,form,wine,box,apply){
+ const cellar=form.elements.cellar,dest=owner.c.dest
+ const status=document.createElement('small')
+ const panel=document.createElement('div'),target=document.createElement('select'),notify=document.createElement('button'),notice=document.createElement('small')
+ panel.style.cssText='display:grid;gap:8px;margin:10px 0'
+ const devices=Object.keys(owner.h.services?.notify||{}).filter(k=>k.startsWith('mobile_app_'))
+ for(const value of ['',...devices]){
+  const opt=document.createElement('option')
+  opt.value=value;opt.textContent=value||tr('Choose your iPhone','Escolha seu iPhone')
+  target.append(opt)
+ }
+ notify.type='button'
+ notify.textContent=tr('Send camera notification','Fotografar por notificação · retorno automático')
+ notify.disabled=true
+ target.onchange=()=>{notify.disabled=!target.value}
+ panel.append(target,notify,notice)
+ if(!devices.length){
+  notice.textContent=tr('No mobile_app notification service found.','Nenhuma ação notify.mobile_app encontrada.')
+ }
+ box.append(panel,status)
+ status.style.display='block'
+ const key=()=>JSON.stringify(['ce-ocr',owner.h.user.id,cellar.value,dest?.id,dest?.position])
+ let active,timer
+ function stop(){
+  clearTimeout(timer)
+  if(active)try{if(sessionStorage.getItem(active.key)===JSON.stringify(active))sessionStorage.removeItem(active.key)}catch{}
+  active=null
+  notice.textContent=''
+  status.textContent=''
+ }
+ async function poll(){
+  const req=active
+  if(!req||!form.isConnected)return
+  if(Date.now()>req.until){stop();status.textContent=tr('Reading expired.','Leitura expirada.');return}
+  if(req.key!==key()){stop();return}
+  if(!document.hidden){
+   try{
+    const result=await owner.h.callWS({type:'cellarion_extended/ocr_result',request_id:req.id})
+    if(req!==active||!form.isConnected)return
+    if(result.error){
+     stop()
+     status.textContent=result.error==='empty'?tr('Shortcut returned no text. End with Extract Text.','O atalho voltou sem texto. Termine com Extrair Texto da Imagem.'):result.error==='cancelled'?tr('Cancelled.','Leitura cancelada.'):tr('Shortcut failed.','Erro na execução do atalho.')
+     return
+    }
+    if(!result.text)status.textContent=tr('HA connected · no text received. ','HA conectado · nenhum texto recebido. ')+Math.max(0,Math.ceil((req.until-Date.now())/1000))+' s'
+    if(result.text){
+     stop()
+     apply(result.text)
+     status.textContent=tr('Text received. Review the suggestions.','Texto recebido. Confira as sugestões.')
+     return
+    }
+   }catch{
+    if(req===active)status.textContent=tr('Waiting for HA connection…','Aguardando conexão com o HA…')
+   }
+  }
+  if(req===active)timer=setTimeout(poll,1500)
+ }
+ function begin(){
+  const id=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('')
+  active={key:key(),id,until:Date.now()+300000}
+  try{sessionStorage.setItem(active.key,JSON.stringify(active))}catch{}
+  status.textContent=tr('Waiting for Cellarion OCR…','Aguardando o atalho Cellarion OCR…')
+  timer=setTimeout(poll,1500)
+ }
+ notify.onclick=async()=>{
+  if(!devices.includes(target.value)||wine.value||form.querySelector('fieldset').disabled){
+   notice.textContent=tr('Select your phone and New wine.','Selecione seu iPhone e Novo rótulo.')
+   return
+  }
+  if(active)stop()
+  begin()
+  const req=active
+  if(!req)return
+  notify.disabled=target.disabled=true
+  try{
+   const ack=await owner.h.callWS({type:'cellarion_extended/ocr_result',request_id:req.id,start:true})
+   if(active!==req)return
+   if(!ack?.ready){
+    stop()
+    notice.textContent=tr('Update integration and restart HA.','Atualize a integração para 1.0.0 e reinicie o HA.')
+    return
+   }
+   await owner.h.callWS({type:'call_service',domain:'notify',service:target.value,service_data:{
+    message:tr('Tap to photograph a wine label','Toque para fotografar o rótulo'),
+    data:{shortcut:{name:'Cellarion OCR',request_id:req.id}}
+   }})
+   if(active===req)notice.textContent=tr('Tap the notification on your iPhone.','Toque na notificação do iPhone. Confira a Central de Notificações.')
+  }catch{
+   if(active===req)stop();else return
+   notice.textContent=tr('Could not send notification. Check HA permissions.','Falha ao enviar. Confira as permissões do HA.')
+  }finally{notify.disabled=target.disabled=false}
+ }
+ for(const [el,event] of [[form,'reset'],[cellar,'change'],[wine,'change'],[form,'submit']])el.addEventListener(event,stop)
+ try{
+  active=JSON.parse(sessionStorage.getItem(key()))
+  if(active){
+   box.open=true
+   timer=setTimeout(poll,200)
+  }
+ }catch{}
+}
+
+
+function searchLabels(options,wines,query){
+ const words=fold(query).split(' ').filter(Boolean)
+ if(!words.length)return []
+ return Array.from(options).filter(option=>{
+  if(!option.value)return false
+  const w=wines[option.value]
+  const text=fold([option.textContent,w?.name,w?.displayName,w?.producer].filter(Boolean).join(' '))
+  return words.every(word=>text.includes(word))
+ }).sort((a,b)=>Number(a.value.startsWith('existing:'))-Number(b.value.startsWith('existing:')))
+}
+
+function wineSearch(form,wine,wines){
+ const label=document.createElement('label'),input=document.createElement('input'),results=document.createElement('div')
+ label.textContent=tr('Find an existing wine','Buscar rótulo existente')
+ input.type='search';input.autocomplete='off'
+ input.placeholder=tr('Producer or wine name','Produtor ou nome do vinho')
+ results.style.cssText='display:grid;gap:6px'
+ results.setAttribute('aria-live','polite')
+ label.append(input)
+ wine.parentElement.before(label,results)
+ const clear=()=>{input.value='';results.replaceChildren()}
+ form.addEventListener('reset',clear)
+ wine.addEventListener('change',clear)
+ input.onkeydown=e=>{if(e.key==='Enter')e.preventDefault()}
+ input.oninput=()=>{
+  results.replaceChildren()
+  if(!fold(input.value))return
+  const matches=searchLabels(wine.options,wines,input.value)
+  if(!matches.length)results.textContent=tr('No matches.','Nenhum rótulo encontrado.')
+  let shown=0
+  const more=document.createElement('button')
+  more.type='button'
+  more.onclick=()=>{
+   more.remove()
+   for(const option of matches.slice(shown,shown+8)){
+   const pick=document.createElement('button')
+   pick.type='button';pick.textContent=option.textContent
+   pick.style.cssText='text-align:left;white-space:normal;overflow-wrap:anywhere'
+   pick.onclick=()=>{
+    wine.value=option.value
+    wine.dispatchEvent(new Event('change'))
+   }
+   results.append(pick)
+   shown++
+   }
+   if(shown<matches.length){
+    more.textContent=tr('Show more','Mostrar mais')+' · '+shown+'/'+matches.length
+    results.append(more)
+   }
+  }
+  more.onclick()
  }
 }

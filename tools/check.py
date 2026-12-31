@@ -17,9 +17,9 @@ for path in component.glob("translations/*.json"):
     translation = json.loads(path.read_text(encoding="utf8"))
     assert set(translation["services"]) == {"add_bottle", "place_bottle"}
 assert (component / "brand/icon.png").read_bytes().startswith(b"\x89PNG")
-for asset in ["core.js","worker.min.js","tesseract.min.js","por.traineddata","LICENSE.txt"]:
-    assert (component / "www/cellarion-ocr" / asset).stat().st_size > 1000
+assert set(json.loads((component/"services.yaml").read_text(encoding="utf8"))) == {"add_bottle","place_bottle"}
+assert {f.name for f in (component/"www").iterdir()} == {"cellarion.js"}
 for file in component.rglob("*"):
-    if file.is_file() and file.suffix in (".js",".py",".json",".yaml") and "cellarion-ocr" not in file.parts:
+    if file.is_file() and file.suffix in (".js",".py",".json",".yaml"):
         assert not re.search(r"cel_[\w-]{20,}|[a-f0-9]{24}", file.read_text(encoding="utf-8-sig")), file
 print("OK", manifest["version"])

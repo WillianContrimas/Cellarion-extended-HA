@@ -1,5 +1,6 @@
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from .actions import register
+from .vision_ws import register_vision
 from .const import DOMAIN
 
 
@@ -26,6 +27,10 @@ async def fetch(hass, data):
     return result
 
 async def async_setup_entry(hass, entry):
+    # Discard obsolete provider credentials when upgrading an existing entry.
+    if "openai_key" in entry.data or "ollama_ip" in entry.data:
+        data = {k:v for k,v in entry.data.items() if k not in ("openai_key", "ollama_ip")}
+        hass.config_entries.async_update_entry(entry, data=data)
     await hass.config_entries.async_forward_entry_setups(entry, ["sensor"])
     return True
 
@@ -40,4 +45,5 @@ async def async_setup(hass, config):
         StaticPathConfig("/cellarion_extended", str(Path(__file__).parent / "www"), False)
     ])
     register(hass)
+    register_vision(hass)
     return True
